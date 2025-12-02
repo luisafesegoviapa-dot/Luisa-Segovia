@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Librería – Luisa Segovia</title>
+
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#1e293b;
+      --card:#243046;
+      --text:#e2e8f0;
+      --muted:#cbd5e1;
+      --accent:#38bdf8;
+      --ok:#38bdf8;
+      --warn:#ef4444;
+      --info:#3b82f6;
+      --border:#334155;
+    }
+
+    body{
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin:0;
+      padding:20px;
+    }
+
+    header{
+      background: var(--panel);
+      padding:18px;
+      border-radius:12px;
+      margin-bottom:20px;
+    }
+
+    h1{
+      margin:0 0 5px;
+      color:var(--accent);
+    }
+
+    .filtros select{
+      background:var(--card);
+      color:var(--text);
+      border:1px solid var(--border);
+      padding:8px;
+      border-radius:8px;
+    }
+
+    #productos{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(220px,1fr));
+      gap:16px;
+    }
+
+    .producto{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .producto img{
+      width:100%;
+      height:240px;
+      object-fit:cover;
+      border-radius:8px;
+    }
+
+    .button{
+      background:var(--ok);
+      border:none;
+      padding:8px;
+      border-radius:8px;
+      color:white;
+      margin-top:8px;
+      cursor:pointer;
+    }
+
+    .carrito{
+      background:var(--panel);
+      padding:18px;
+      border-radius:12px;
+      margin-top:26px;
+    }
+
+    #lista-carrito{
+      list-style:none;
+      padding:0;
+    }
+
+    #lista-carrito li{
+      background:var(--card);
+      padding:10px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      margin-bottom:8px;
+      display:flex;
+      justify-content:space-between;
+    }
+
+    .qty{
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+
+    .qty button{
+      background:transparent;
+      border:1px solid var(--border);
+      color:white;
+      border-radius:6px;
+      padding:4px 8px;
+      cursor:pointer;
+    }
+
+    .remove{
+      background:var(--warn);
+      padding:6px;
+      color:white;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    .acciones{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .finalizar{
+      background:var(--info);
+      color:white;
+      border:none;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    .vaciar{
+      background:var(--warn);
+      color:white;
+      border:none;
+      padding:10px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    .pago{
+      margin-top:16px;
+      background:var(--card);
+      padding:12px;
+      border-radius:10px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>📚 Ecommerce Librería – Luisa Segovia</h1>
+
+    <div class="filtros">
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria">
+        <option value="todos">Todos</option>
+        <option value="Fantasia">Fantasía</option>
+        <option value="Terror">Terror</option>
+        <option value="Cientificos">Científicos</option>
+        <option value="Poesia">Poesía</option>
+        <option value="Infantil">Infantil</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section id="productos"></section>
+
+    <section class="carrito">
+      <h2>🧾 Carrito (<span id="cantidad-carrito">0</span>)</h2>
+      <ul id="lista-carrito"></ul>
+
+      <p><strong>Subtotal:</strong> <span id="subtotal-text">$0</span></p>
+      <p><strong>Impuestos:</strong> <span id="impuestos-text">$0</span></p>
+      <p><strong>Total:</strong> <span id="total-text">$0</span></p>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Pago</h3>
+        <div id="paypal-button-container" style="display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: "Libros de fantasía", precio: 25.00, categoria: "Fantasia", img: "https://cdn0.uncomo.com/es/posts/2/1/1/el_ciclo_de_terramar_55112_9_600.jpg" },
+      { id: 2, nombre: "Libros de terror", precio: 18.00, categoria: "Terror", img: "https://www.tornamesa.co/imagenes/9788418/978841876560.GIF" },
+      { id: 3, nombre: "Libros científicos", precio: 30.00, categoria: "Cientificos", img: "https://www.microsiervos.com/img/ComboLibrosReyes2017bis.jpg" },
+      { id: 4, nombre: "Poesía", precio: 18.00, categoria: "Poesia", img: "https://www.llardelllibre.cat/es/imagenes/9788439/978843973509.JPG" },
+      { id: 5, nombre: "Libros para niños", precio: 22.00, categoria: "Infantil", img: "https://pekeleke.es/wp-content/uploads/2021/01/mejores-libros-para-ninos-2020.jpg" }
+    ];
+
+    let carrito = new Map();
+
+    const money = new Intl.NumberFormat("es-CO", { style:"currency", currency:"COP" });
+
+    const el = {
+      contProds: document.getElementById("productos"),
+      lista: document.getElementById("lista-carrito"),
+      subtotal: document.getElementById("subtotal-text"),
+      impuestos: document.getElementById("impuestos-text"),
+      total: document.getElementById("total-text"),
+      cantidad: document.getElementById("cantidad-carrito"),
+      select: document.getElementById("categoria"),
+      btnVaciar: document.getElementById("btn-vaciar"),
+      btnFinal: document.getElementById("btn-finalizar"),
+      paypal: document.getElementById("paypal-button-container")
+    };
+
+    function renderProductos(lista){
+      el.contProds.innerHTML = "";
+      lista.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "producto";
+        card.innerHTML = `
+          <img src="${p.img}">
+          <h3>${p.nombre}</h3>
+          <p>Precio: <strong>${money.format(p.precio)}</strong></p>
+          <button class="button" data-add="${p.id}">Agregar</button>
+        `;
+        el.contProds.appendChild(card);
+      });
+    }
+
+    function filtrar(){
+      const cat = el.select.value;
+      const data = cat === "todos" ? productos : productos.filter(p => p.categoria === cat);
+      renderProductos(data);
+    }
+
+    function totales(){
+      let subtotal = 0;
+      carrito.forEach(i => subtotal += i.precio * i.cantidad);
+
+      const impuestos = subtotal * 0.19;
+      const total = subtotal + impuestos;
+
+      return { subtotal, impuestos, total };
+    }
+
+    function pintarCarrito(){
+      el.lista.innerHTML = "";
+      carrito.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${item.nombre} — ${money.format(item.precio)} x ${item.cantidad}</span>
+          <div class="qty">
+            <button data-dec="${item.id}">−</button>
+            <span>${item.cantidad}</span>
+            <button data-inc="${item.id}">+</button>
+            <button class="remove" data-del="${item.id}">❌</button>
+          </div>
+        `;
+        el.lista.appendChild(li);
+      });
+
+      const t = totales();
+      el.subtotal.textContent = money.format(t.subtotal);
+      el.impuestos.textContent = money.format(t.impuestos);
+      el.total.textContent = money.format(t.total);
+      el.cantidad.textContent = [...carrito.values()].reduce((a,b)=>a+b.cantidad,0);
+
+      el.paypal.style.display = t.total > 0 ? "block":"none";
+      renderPayPal(t.total);
+    }
+
+    function add(id){
+      const p = productos.find(x => x.id === id);
+      const it = carrito.get(id);
+      if(it) it.cantidad++;
+      else carrito.set(id, { ...p, cantidad:1 });
+      pintarCarrito();
+    }
+
+    function dec(id){
+      const it = carrito.get(id);
+      it.cantidad--;
+      if(it.cantidad <= 0) carrito.delete(id);
+      pintarCarrito();
+    }
+
+    function del(id){
+      carrito.delete(id);
+      pintarCarrito();
+    }
+
+    let paypalTotal = null;
+    function renderPayPal(total){
+      if(!window.paypal) return;
+      if(total === paypalTotal) return;
+      paypalTotal = total;
+
+      el.paypal.innerHTML = "";
+      paypal.Buttons({
+        createOrder:(data, actions)=>{
+          return actions.order.create({
+            purchase_units:[
+              { amount:{ value: total.toFixed(2), currency_code:"USD" } }
+            ]
+          });
+        },
+        onApprove:(data, actions)=>{
+          return actions.order.capture().then(()=>{
+            alert("¡Gracias por tu compra!");
+            carrito.clear();
+            pintarCarrito();
+          });
+        }
+      }).render("#paypal-button-container");
+    }
+
+    document.addEventListener("click", e=>{
+      if(e.target.dataset.add) add(+e.target.dataset.add);
+      if(e.target.dataset.inc) add(+e.target.dataset.inc);
+      if(e.target.dataset.dec) dec(+e.target.dataset.dec);
+      if(e.target.dataset.del) del(+e.target.dataset.del);
+    });
+
+    el.select.addEventListener("change", filtrar);
+    el.btnVaciar.addEventListener("click", ()=>{ carrito.clear(); pintarCarrito(); });
+    el.btnFinal.addEventListener("click", ()=> alert("Compra confirmada (simulada)."));
+
+    renderProductos(productos);
+  </script>
+
+</body>
+</html>
